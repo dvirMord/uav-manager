@@ -1,5 +1,7 @@
 export const WOWZA_CONFIG_KEYS = {
     HOST: 'WOWZA_HOST',
+    // host the browser uses for HLS - differs from HOST when uav-manager runs in Docker
+    PLAYBACK_HOST: 'WOWZA_PLAYBACK_HOST',
     REST_PORT: 'WOWZA_REST_PORT',
     STREAMING_PORT: 'WOWZA_STREAMING_PORT',
     USERNAME: 'WOWZA_USERNAME',
