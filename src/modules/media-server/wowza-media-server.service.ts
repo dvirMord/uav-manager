@@ -33,9 +33,13 @@ export class WowzaMediaServerService extends MediaServerService {
         // Trigger connect on the exact same stream file definition
         await this.connectStream(streamFileName);
 
-        const host = this.configService.get<string>(
+        const restHost = this.configService.get<string>(
             WOWZA_CONFIG_KEYS.HOST,
             WOWZA_DEFAULTS.HOST,
+        );
+        const host = this.configService.get<string>(
+            WOWZA_CONFIG_KEYS.PLAYBACK_HOST,
+            restHost,
         );
         const streamingPort = this.configService.get<number>(
             WOWZA_CONFIG_KEYS.STREAMING_PORT,
