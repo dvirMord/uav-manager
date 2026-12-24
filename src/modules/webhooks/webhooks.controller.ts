@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { WEBHOOKS_ROUTE } from '../../common/constants/webhooks.constants';
 import { WebhookRegistration } from './dto/webhook-registration.dto';
 import { WebhooksService } from './webhooks.service';
@@ -11,5 +11,11 @@ export class WebhooksController {
     @HttpCode(HttpStatus.NO_CONTENT)
     public register(@Body() registration: WebhookRegistration): void {
         this.webhooksService.register(registration?.url);
+    }
+
+    @Delete()
+    @HttpCode(HttpStatus.NO_CONTENT)
+    public unregister(@Body() registration: WebhookRegistration): void {
+        this.webhooksService.unregister(registration?.url);
     }
 }

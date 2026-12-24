@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
     WEBHOOK_ALLOWED_PROTOCOLS,
     WEBHOOK_EVENTS,
@@ -17,6 +17,14 @@ export class WebhooksService {
         const webhookUrl = this.parseUrl(url);
         this.registeredUrls.add(webhookUrl);
         this.logger.log(WEBHOOKS_LOG_MESSAGES.REGISTERED(webhookUrl, this.registeredUrls.size));
+    }
+
+    public unregister(url: string): void {
+        const webhookUrl = this.parseUrl(url);
+        if (!this.registeredUrls.delete(webhookUrl)) {
+            throw new NotFoundException(WEBHOOKS_ERROR_MESSAGES.NOT_REGISTERED(webhookUrl));
+        }
+        this.logger.log(WEBHOOKS_LOG_MESSAGES.UNREGISTERED(webhookUrl, this.registeredUrls.size));
     }
 
     public notifyDevicesChanged(): void {
