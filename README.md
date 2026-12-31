@@ -51,7 +51,9 @@ To keep it after a restart, add it to `config/devices.config.json`:
 ## Recording
 
 The recording starts right after a video is connected, so it also starts on every restart. Wowza saves
-files of 30 minutes. If the recording cannot start, the live video still works.
+files of `RECORDING_MINUTES` minutes, 30 if it is not set. A file enters the archive only after it is
+closed, so a short time is good for development and a long time for real flights.
+If the recording cannot start, the live video still works.
 
 Recordings are never deleted by the system. `archive-service` stops them when the disk is almost full.
 

@@ -1,6 +1,6 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { WOWZA_STREAM_EXTENSIONS, WOWZA_LOG_MESSAGES, WOWZA_CONFIG_KEYS, WOWZA_DEFAULTS, WOWZA_ENDPOINTS, WOWZA_HTTP_METHODS, WOWZA_ERROR_MESSAGES, WOWZA_HTTP_HEADERS, WOWZA_RECORDER_SETTINGS } from '../../common/constants/wowza.constants';
+import { WOWZA_STREAM_EXTENSIONS, WOWZA_LOG_MESSAGES, WOWZA_CONFIG_KEYS, WOWZA_DEFAULTS, MILLISECONDS_IN_MINUTE, WOWZA_ENDPOINTS, WOWZA_HTTP_METHODS, WOWZA_ERROR_MESSAGES, WOWZA_HTTP_HEADERS, WOWZA_RECORDER_SETTINGS } from '../../common/constants/wowza.constants';
 import { StartStreamOptions } from './interfaces/media-server.interface';
 import { MediaServerService } from './media-server.service';
 
@@ -114,11 +114,23 @@ export class WowzaMediaServerService extends MediaServerService {
 
     // a failed recording must not stop the live stream
     private async startRecording(activeStreamName: string): Promise<void> {
+        // Wowza closes the file after this time and starts a new one
+        const recordingMinutes = Number(
+            this.configService.get<string>(
+                WOWZA_CONFIG_KEYS.RECORDING_MINUTES,
+                String(WOWZA_DEFAULTS.RECORDING_MINUTES),
+            ),
+        );
+
         try {
             const response = await this.sendWowzaRequest(
                 WOWZA_ENDPOINTS.STREAM_RECORDER(activeStreamName),
                 WOWZA_HTTP_METHODS.POST,
-                { recorderName: activeStreamName, ...WOWZA_RECORDER_SETTINGS },
+                {
+                    recorderName: activeStreamName,
+                    ...WOWZA_RECORDER_SETTINGS,
+                    segmentDuration: recordingMinutes * MILLISECONDS_IN_MINUTE,
+                },
             );
 
             // conflict means the stream is already being recorded
